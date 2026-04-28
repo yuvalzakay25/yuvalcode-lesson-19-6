@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19.6 – שדרוג Student: private fields + get/set + בדיקות תקינות - יובל זכאי</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="print.css" media="print">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="cursor-glow"></div>
+
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="loader-content">
+            <div class="loader-text">טוען שדרוג Student...</div>
+            <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav class="glass-nav">
+        <div class="nav-content">
+            <div class="nav-logo">
+                <i class="ph ph-lock"></i> יובל זכאי
+            </div>
+            <ul class="nav-chapters">
+                <li><a href="#intro"><span class="ch-num">00</span> פתיחה</a></li>
+                <li><a href="#goal"><span class="ch-num">01</span> מטרה</a></li>
+                <li><a href="#why"><span class="ch-num">02</span> למה לשדרג?</a></li>
+                <li><a href="#part1"><span class="ch-num">03</span> Encapsulation</a></li>
+                <li><a href="#part2"><span class="ch-num">04</span> Private Fields</a></li>
+                <li><a href="#part3"><span class="ch-num">05</span> Get/Set</a></li>
+                <li><a href="#part4"><span class="ch-num">06</span> בדיקות תקינות</a></li>
+                <li><a href="#part5"><span class="ch-num">07</span> Constructor</a></li>
+                <li><a href="#part6"><span class="ch-num">08</span> ToString</a></li>
+                <li><a href="#part7"><span class="ch-num">09</span> קוד מלא</a></li>
+                <li><a href="#summary"><span class="ch-num">10</span> סיכום</a></li>
+                <li><a href="#practice"><span class="ch-num">11</span> תרגול</a></li>
+            </ul>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </nav>
+
+    <!-- Floating chapter rail -->
+    <aside class="chapter-rail">
+        <a href="#intro" data-label="פתיחה"></a>
+        <a href="#goal" data-label="מטרה"></a>
+        <a href="#why" data-label="למה לשדרג?"></a>
+        <a href="#part1" data-label="Encapsulation"></a>
+        <a href="#part2" data-label="Private Fields"></a>
+        <a href="#part3" data-label="Get/Set"></a>
+        <a href="#part4" data-label="בדיקות תקינות"></a>
+        <a href="#part5" data-label="Constructor"></a>
+        <a href="#part6" data-label="ToString"></a>
+        <a href="#part7" data-label="קוד מלא"></a>
+        <a href="#summary" data-label="סיכום"></a>
+        <a href="#practice" data-label="תרגול"></a>
+    </aside>
+
+    <main class="presentation-container">
+
+        <!-- ══════════════════════════════════════════
+             HERO
+        ══════════════════════════════════════════ -->
+        <section class="hero-section" id="intro">
+            <div class="hero-bg-anim"><div class="grid-plane"></div></div>
+            <div class="hero-content">
+                <div class="badge">שיעור 19.6</div>
+                <h1 class="glitch-text" data-text="שדרוג Student: private + get/set + validation">
+                    19.6 – שדרוג Student: private fields + get/set + בדיקות תקינות 🔒🧾🛡️
+                </h1>
+                <p class="subtitle">הופכים את Student למחלקה מקצועית באמת</p>
+                <div class="copyright">
+                    בס"ד | כל הזכויות שמורות © יובל זכאי. אין להעתיק, לשכפל או להפיץ ללא אישור מראש.
+                </div>
+            </div>
+            <div class="scroll-indicator" style="margin-top: 4rem; font-size: 2rem; color: var(--accent-blue); animation: bounce 2s infinite;">
+                <i class="ph ph-caret-double-down"></i>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             GOAL
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 01</div>
+            <div class="chapter-title">מטרה</div>
+        </div>
+
+        <section class="content-section" id="goal">
+            <div class="glass-card outline-purple">
+                <div class="card-header">
+                    <i class="ph ph-target text-purple"></i>
+                    <h2>מטרה 🎯</h2>
+                </div>
+                <p class="big-text">
+                    להפוך את <code>Student</code> למחלקה מקצועית באמת:
+                    שדות פנימיים (<strong>private</strong>) באות קטנה, גישה מבוקרת דרך <code>get/set</code>, ובדיקות תקינות שמבטיחות שאף אחד לא יכול "להרוס" את האובייקט עם נתונים לא הגיוניים ✅💎
+                </p>
+                <div class="alert-box" style="margin-top: 2rem;">
+                    <i class="ph ph-info"></i>
+                    <p>(זה השלב שבו מכניסים הרשאות גישה — בדיוק אחרי 20.1.)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             WHY UPGRADE
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 02</div>
+            <div class="chapter-title">למה בכלל צריך שדרוג?</div>
+        </div>
+
+        <section class="content-section" id="why">
+            <div class="split-layout reverse">
+                <div class="explanation">
+                    <div class="part-badge danger-badge">המוטיבציה המקצועית 🎯🧠</div>
+                    <p>ב־19.2–19.5 השתמשנו בשדות פתוחים:</p>
+
+                    <!-- Danger code block -->
+                    <div class="code-window" style="margin: 1.5rem 0;">
+                        <div class="window-header">
+                            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                            <span class="filename">קוד בעייתי – שדות פתוחים</span>
+                        </div>
+                        <pre><code>s.grade = <span class="string">999</span>;
+s.name  = <span class="string">""</span>;
+s.id    = -<span class="string">5</span>;</code></pre>
+                    </div>
+
+                    <p>זה "עובד" טכנית — אבל זה יוצר אובייקט לא תקין, ואז כל תוכנית שתשתמש בו תתחיל להוציא תוצאות שגויות או להתנהג מוזר 💥</p>
+
+                    <div class="glass-card outline-green" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-green" style="margin-bottom: 1.2rem;">הפתרון המקצועי ✅</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 0.8rem;"><i class="ph ph-lock" style="color: var(--accent-green);"></i> לא מאפשרים גישה ישירה לשדות</li>
+                            <li><i class="ph ph-shield-check" style="color: var(--accent-green);"></i> מכריחים עבודה דרך פעולות שמאמתות נתונים</li>
+                        </ul>
+                        <p style="margin-top: 1rem;">וזה בדיוק <strong>Encapsulation (כימוס)</strong> — לשמור את הנתונים בפנים ולתת גישה מבוקרת 🔒🧠</p>
+                    </div>
+                </div>
+
+                <!-- Danger visualizer -->
+                <div style="flex: 1;">
+                    <div class="visualizer-block" style="border-color: var(--accent-red); background: rgba(255,77,109,0.04);">
+                        <h3 class="vis-title" style="color: var(--accent-red);"><i class="ph ph-warning-octagon"></i> Public fields danger</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;" dir="ltr">
+                            <div class="danger-field-row">
+                                <div class="danger-field-label">s.grade</div>
+                                <div class="danger-field-arrow">←</div>
+                                <div class="danger-field-value error-val">999</div>
+                                <div class="danger-field-tag">💥 לא תקין!</div>
+                            </div>
+                            <div class="danger-field-row">
+                                <div class="danger-field-label">s.name</div>
+                                <div class="danger-field-arrow">←</div>
+                                <div class="danger-field-value error-val">""</div>
+                                <div class="danger-field-tag">💥 ריק!</div>
+                            </div>
+                            <div class="danger-field-row">
+                                <div class="danger-field-label">s.id</div>
+                                <div class="danger-field-arrow">←</div>
+                                <div class="danger-field-value error-val">-5</div>
+                                <div class="danger-field-tag">💥 שלילי!</div>
+                            </div>
+                        </div>
+                        <div class="alert-box danger" style="margin-top: 1.5rem;">
+                            <i class="ph ph-warning-octagon"></i>
+                            <p>האובייקט <strong>שבור</strong> — ואין מה שימנע זאת!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 1: ENCAPSULATION
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 03</div>
+            <div class="chapter-title">חלק 1: Encapsulation</div>
+        </div>
+
+        <section class="content-section" id="part1">
+            <div class="part-badge" style="margin-bottom: 2rem;">חלק 1 — עיקרון Encapsulation: "אסור לשבור את האובייקט" 🔒</div>
+
+            <!-- Shield diagram -->
+            <div class="visualizer-block" style="margin-bottom: 3rem;">
+                <h3 class="vis-title"><i class="ph ph-shield-check"></i> Encapsulation Shield — Outside World Blocked</h3>
+                <div class="encapsulation-diagram">
+                    <div class="outside-world">
+                        <div class="outside-label">העולם החיצוני</div>
+                        <div class="outside-arrows">
+                            <div class="blocked-attempt">
+                                <span dir="ltr">s.grade = 999</span>
+                                <span class="blocked-icon">🚫</span>
+                            </div>
+                            <div class="blocked-attempt">
+                                <span dir="ltr">s.name = ""</span>
+                                <span class="blocked-icon">🚫</span>
+                            </div>
+                            <div class="blocked-attempt">
+                                <span dir="ltr">s.id = -5</span>
+                                <span class="blocked-icon">🚫</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="shield-gate">
+                        <div class="gate-label">get / set</div>
+                        <div class="gate-icon">🛡️</div>
+                        <div class="gate-sub">שער מבוקר</div>
+                    </div>
+
+                    <div class="private-box">
+                        <div class="private-label">🔒 private fields</div>
+                        <div class="private-field"><span>id</span><span class="pf-type">int</span></div>
+                        <div class="private-field"><span>name</span><span class="pf-type">string</span></div>
+                        <div class="private-field"><span>grade</span><span class="pf-type">int</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="compare-grid">
+                <div class="compare-item" style="border-color: var(--accent-red);">
+                    <i class="ph ph-lock-open text-red"></i>
+                    <h3 class="text-red">שדות פתוחים (public)</h3>
+                    <p>כל אחד יכול לשנות כל שדה לכל ערך. אין הגנה.</p>
+                </div>
+                <div class="compare-item" style="border-color: var(--accent-green);">
+                    <i class="ph ph-lock text-green"></i>
+                    <h3 class="text-green">שדות סגורים (private)</h3>
+                    <p>גישה רק דרך get/set. ניתן לאמת ולהגן. ✅</p>
+                </div>
+            </div>
+
+            <div class="alert-box success" style="margin-top: 2rem;">
+                <i class="ph ph-check-circle"></i>
+                <p><strong>הכלל:</strong> שדות → <code>private</code> (חבויים). גישה → דרך <code>get/set</code> (מתודות). כך אפשר להוסיף בדיקות תקינות במקום אחד קבוע ✅</p>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 2: PRIVATE FIELDS
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 04</div>
+            <div class="chapter-title">חלק 2: Private Fields</div>
+        </div>
+
+        <section class="content-section" id="part2">
+            <div class="split-layout">
+                <div class="explanation">
+                    <div class="part-badge">חלק 2 — Student מקצועי עם שדות private באות קטנה 🧱</div>
+                    <h2>קוד 1: שלד Student עם private fields 🔒</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    מגדיר שדות פנימיים באות קטנה, שלא ניתן לשנות מבחוץ.</p>
+
+                    <div class="glass-card outline-blue" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-blue" style="margin-bottom: 1rem;">הסבר מקצועי מאוד 🧠✨</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 1rem;"><i class="ph ph-lock" style="color: var(--accent-purple);"></i> <code>private</code> אומר: רק הקוד בתוך המחלקה יכול לגשת לשדות</li>
+                            <li style="margin-bottom: 1rem;"><i class="ph ph-shield-check" style="color: var(--accent-green);"></i> מבחוץ אי אפשר לעשות <code dir="ltr">s.grade = 999</code> — וזה בדיוק מה שאנחנו רוצים ✅🛡️</li>
+                            <li><i class="ph ph-bookmark" style="color: var(--accent-blue);"></i> שמות שדות באות קטנה (<code>id</code>, <code>name</code>, <code>grade</code>) זה סטנדרט מקצועי נפוץ 📌</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 1: שלד Student עם private fields</span>
+                    </div>
+                    <pre><code><span class="keyword">public class</span> <span class="type">Student</span>
+{
+    <span class="keyword">private</span> <span class="type">int</span> id;
+    <span class="keyword">private</span> <span class="type">string</span> name;
+    <span class="keyword">private</span> <span class="type">int</span> grade;
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Private memory box -->
+            <div class="visualizer-block" style="margin-top: 3rem;">
+                <h3 class="vis-title"><i class="ph ph-vault"></i> Private fields memory box — locked from outside</h3>
+                <div style="display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; align-items: center;">
+                    <div style="text-align: center; color: var(--accent-red);">
+                        <div style="font-size: 3rem;">🌍</div>
+                        <div style="font-weight: 700; margin-top: 0.5rem;">עולם חיצוני</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.3rem;">לא יכול לגשת</div>
+                    </div>
+                    <div style="font-size: 3rem; color: var(--accent-red);">🚫</div>
+                    <div class="memory-box purple-border" style="width: 220px;">
+                        <div class="memory-title">🔒 Student (private)</div>
+                        <div class="memory-field"><span class="name">id</span> <span class="val" style="color: var(--accent-purple);">private int</span></div>
+                        <div class="memory-field"><span class="name">name</span> <span class="val" style="color: var(--accent-purple);">private string</span></div>
+                        <div class="memory-field"><span class="name">grade</span> <span class="val" style="color: var(--accent-purple);">private int</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 3: GET/SET METHODS
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 05</div>
+            <div class="chapter-title">חלק 3: Get/Set כמתודות</div>
+        </div>
+
+        <section class="content-section" id="part3">
+            <div class="part-badge" style="margin-bottom: 2rem;">חלק 3 — get/set כמתודות (לפי מה"ט) 🧾✅</div>
+
+            <!-- get/set gateway diagram -->
+            <div class="visualizer-block" style="margin-bottom: 3rem;">
+                <h3 class="vis-title"><i class="ph ph-door-open"></i> Get/Set Gateway Diagram</h3>
+                <div class="flowchart" dir="ltr">
+                    <div class="flow-node action" style="min-width: 140px;">Outside Code<br><small>קוד מבחוץ</small></div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-left"></i></div>
+                    <div class="flow-node" style="border-color: var(--accent-green); background: rgba(6,214,160,0.1); min-width: 140px;">
+                        <div style="color: var(--accent-green); font-weight: 800;">getId()</div>
+                        <small style="color: var(--text-muted);">read</small>
+                    </div>
+                    <div class="flow-arrow"><i class="ph ph-arrows-horizontal"></i></div>
+                    <div class="memory-box purple-border" style="width: 130px; padding: 1rem;">
+                        <div class="memory-title" style="font-size: 0.9rem; margin-bottom: 0.5rem;">🔒 id</div>
+                        <div style="text-align: center; color: var(--accent-yellow); font-family: 'JetBrains Mono', monospace;">private int</div>
+                    </div>
+                    <div class="flow-arrow"><i class="ph ph-arrows-horizontal"></i></div>
+                    <div class="flow-node shield" style="min-width: 140px;">
+                        <div style="color: var(--accent-blue); font-weight: 800;">setId(v)</div>
+                        <small style="color: var(--text-muted);">write + validate</small>
+                    </div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="flow-node action" style="min-width: 140px;">Outside Code<br><small>קוד מבחוץ</small></div>
+                </div>
+            </div>
+
+            <!-- getId / setId -->
+            <div class="split-layout" style="margin-bottom: 4rem;">
+                <div class="explanation">
+                    <h2>קוד 2: get/set ל־id 🧾</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    מאפשר לקרוא id ולשנות id בצורה מבוקרת/בטוחה.</p>
+
+                    <div class="glass-card outline-blue" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-blue" style="margin-bottom: 1rem;">הסבר מקצועי 🧠💎</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 0.8rem;"><i class="ph ph-eye" style="color: var(--accent-blue);"></i> <code>getId</code> מחזיר את הנתון</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="ph ph-door" style="color: var(--accent-purple);"></i> <code>setId</code> הוא "השער": רק דרכו משנים id</li>
+                            <li><i class="ph ph-check-circle" style="color: var(--accent-green);"></i> אם נכנס ערך לא תקין (שלילי) → מתקנים ל־0 ✅</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 2: get/set ל־id</span>
+                    </div>
+                    <pre><code><span class="keyword">public</span> <span class="type">int</span> GetId()
+{
+    <span class="keyword">return</span> id;
+}
+
+<span class="keyword">public void</span> SetId(<span class="type">int</span> value)
+{
+    <span class="keyword">if</span> (value < <span class="string">0</span>)
+        id = <span class="string">0</span>;
+    <span class="keyword">else</span>
+        id = value;
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- getName / setName -->
+            <div class="split-layout reverse" style="margin-bottom: 4rem;">
+                <div class="explanation">
+                    <h2>קוד 3: get/set ל־name 🧾</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    שם לא יכול להיות null או ריק, לכן מתקנים ל־"Unknown".</p>
+
+                    <div class="glass-card outline-purple" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-purple" style="margin-bottom: 1rem;">הסבר מקצועי 🧠✨</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 0.8rem;"><i class="ph ph-warning" style="color: var(--accent-red);"></i> <code>null</code> או מחרוזת ריקה הם מצבים בעייתיים לשם</li>
+                            <li><i class="ph ph-shield-check" style="color: var(--accent-green);"></i> לכן אנחנו "מכסים" על זה בבדיקה ✅🛡️</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 3: get/set ל־name</span>
+                    </div>
+                    <pre><code><span class="keyword">public</span> <span class="type">string</span> getName()
+{
+    <span class="keyword">return</span> name;
+}
+
+<span class="keyword">public void</span> setName(<span class="type">string</span> value)
+{
+    <span class="keyword">if</span> (value == <span class="keyword">null</span> || value == <span class="string">""</span>)
+        name = <span class="string">"Unknown"</span>;
+    <span class="keyword">else</span>
+        name = value;
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- getGrade / setGrade -->
+            <div class="split-layout">
+                <div class="explanation">
+                    <h2>קוד 4: get/set ל־grade עם בדיקות תקינות 🧾🛡️</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    ציון חייב להיות בטווח 0..100.</p>
+
+                    <div class="glass-card outline-green" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-green" style="margin-bottom: 1rem;">הסבר מקצועי מאוד 🧠💎</h3>
+                        <p>כל ניסיון להכניס ציון לא הגיוני לא ישבור את האובייקט.</p>
+                        <p style="margin-top: 0.8rem;">הוא תמיד יהיה בטווח תקין ✅</p>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 4: get/set ל־grade</span>
+                    </div>
+                    <pre><code><span class="keyword">public</span> <span class="type">int</span> getGrade()
+{
+    <span class="keyword">return</span> grade;
+}
+
+<span class="keyword">public void</span> setGrade(<span class="type">int</span> value)
+{
+    <span class="keyword">if</span> (value < <span class="string">0</span>)
+        grade = <span class="string">0</span>;
+    <span class="keyword">else if</span> (value > <span class="string">100</span>)
+        grade = <span class="string">100</span>;
+    <span class="keyword">else</span>
+        grade = value;
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 4: VALIDATION LOGIC
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 06</div>
+            <div class="chapter-title">חלק 4: לוגיקת הבדיקות</div>
+        </div>
+
+        <section class="content-section" id="part4">
+            <div class="part-badge" style="margin-bottom: 2rem;">חלק 4 — Validation flow: איך הבדיקות עובדות 🛡️✅</div>
+
+            <div class="visualizer-block">
+                <h3 class="vis-title"><i class="ph ph-funnel"></i> Validation Flow — כל שדה וכללי התיקון שלו</h3>
+
+                <div class="validation-grid">
+                    <!-- id validation -->
+                    <div class="validation-card">
+                        <div class="val-field-name" dir="ltr">setId(value)</div>
+                        <div class="val-flow">
+                            <div class="val-input bad">-5</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-check">value &lt; 0 ?</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-result good">id = 0</div>
+                        </div>
+                        <div class="val-flow" style="margin-top: 0.8rem;">
+                            <div class="val-input good">101</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-check">value &lt; 0 ?</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-result good">id = 101</div>
+                        </div>
+                    </div>
+
+                    <!-- name validation -->
+                    <div class="validation-card">
+                        <div class="val-field-name" dir="ltr">setName(value)</div>
+                        <div class="val-flow">
+                            <div class="val-input bad">""</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-check">ריק/null?</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-result good">"Unknown"</div>
+                        </div>
+                        <div class="val-flow" style="margin-top: 0.8rem;">
+                            <div class="val-input good">"Dana"</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-check">ריק/null?</div>
+                            <div class="val-arrow">→</div>
+                            <div class="val-result good">"Dana"</div>
+                        </div>
+                    </div>
+
+                    <!-- grade validation -->
+                    <div class="validation-card" style="grid-column: 1 / -1;">
+                        <div class="val-field-name" dir="ltr">setGrade(value)</div>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem;" dir="ltr">
+                            <div class="val-flow">
+                                <div class="val-input bad">-10</div>
+                                <div class="val-arrow">→</div>
+                                <div class="val-check">value &lt; 0</div>
+                                <div class="val-arrow">→</div>
+                                <div class="val-result good">grade = 0</div>
+                            </div>
+                            <div style="color: var(--text-muted); display: flex; align-items: center; font-size: 1.5rem;">|</div>
+                            <div class="val-flow">
+                                <div class="val-input good">75</div>
+                                <div class="val-arrow">→</div>
+                                <div class="val-check">0..100</div>
+                                <div class="val-arrow">→</div>
+                                <div class="val-result good">grade = 75</div>
+                            </div>
+                            <div style="color: var(--text-muted); display: flex; align-items: center; font-size: 1.5rem;">|</div>
+                            <div class="val-flow">
+                                <div class="val-input bad">200</div>
+                                <div class="val-arrow">→</div>
+                                <div class="val-check">value &gt; 100</div>
+                                <div class="val-arrow">→</div>
+                                <div class="val-result good">grade = 100</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 5: CONSTRUCTOR WITH SETTERS
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 07</div>
+            <div class="chapter-title">חלק 5: Constructor מקצועי</div>
+        </div>
+
+        <section class="content-section" id="part5">
+            <div class="split-layout">
+                <div class="explanation">
+                    <div class="part-badge">חלק 5 — Constructor מקצועי שמפעיל setים ✅🏗️</div>
+                    <h2>קוד 5: בנאי מלא שמבטיח תקינות 🏗️🛡️</h2>
+                    <p><strong>העיקרון:</strong><br>
+                    כשיוצרים אובייקט חדש — לא מכניסים ערכים ישירות לשדות. משתמשים ב־setים, כדי שגם בבנייה תהיה בדיקה ✅</p>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    יוצר Student ומפעיל את ה־setים על כל ערך.</p>
+
+                    <div class="glass-card outline-green" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-green" style="margin-bottom: 1rem;">הסבר מקצועי 🧠✨</h3>
+                        <p>כך האובייקט יוצא "מוכן" וגם "תקין" כבר מהרגע הראשון ✅</p>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 5: Constructor עם setים</span>
+                    </div>
+                    <pre><code><span class="keyword">public</span> <span class="type">Student</span>(<span class="type">int</span> idValue, <span class="type">string</span> nameValue, <span class="type">int</span> gradeValue)
+{
+    setId(idValue);
+    setName(nameValue);
+    setGrade(gradeValue);
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Constructor pipeline visualizer -->
+            <div class="visualizer-block" style="margin-top: 3rem;">
+                <h3 class="vis-title"><i class="ph ph-git-merge"></i> Constructor → Setters pipeline</h3>
+                <div class="flowchart" dir="ltr" style="flex-wrap: wrap; gap: 1rem;">
+                    <div class="flow-node action" style="min-width: 180px;">
+                        new Student(-5, "", 200)
+                    </div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                        <div class="flow-node shield" style="min-width: 130px; font-size: 0.9rem;">setId(-5) → 0</div>
+                        <div class="flow-node shield" style="min-width: 130px; font-size: 0.9rem;">setName("") → "Unknown"</div>
+                        <div class="flow-node shield" style="min-width: 130px; font-size: 0.9rem;">setGrade(200) → 100</div>
+                    </div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="memory-box green-border" style="width: 180px;">
+                        <div class="memory-title">✅ Student תקין</div>
+                        <div class="memory-field"><span class="name">id</span> <span class="val">0</span></div>
+                        <div class="memory-field"><span class="name">name</span> <span class="val">"Unknown"</span></div>
+                        <div class="memory-field"><span class="name">grade</span> <span class="val">100</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 6: TOSTRING
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 08</div>
+            <div class="chapter-title">חלק 6: ToString מקצועי</div>
+        </div>
+
+        <section class="content-section" id="part6">
+            <div class="split-layout reverse">
+                <div class="explanation">
+                    <div class="part-badge">חלק 6 — ToString מקצועי (הדפסה ברורה) 🧾🖨️</div>
+                    <p>כבר למדנו ToString ב־19.4 — עכשיו משדרגים אותו לגרסה שעובדת עם getים.</p>
+                    <h2>קוד 6: ToString 🚀</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    מחזיר תיאור ברור של התלמיד.</p>
+
+                    <div class="glass-card outline-blue" style="margin-top: 2rem; padding: 2rem;">
+                        <h3 class="text-blue" style="margin-bottom: 1rem;">הסבר מקצועי 🧠💎</h3>
+                        <p>זה נותן לנו הדפסה נקייה ושימושית לבדיקות ולמערכים ✅</p>
+
+                        <div class="visualizer-block" style="margin-top: 1.5rem; padding: 1.2rem;">
+                            <div style="font-family: 'JetBrains Mono', monospace; color: var(--accent-green); font-size: 1.1rem;" dir="ltr">
+                                Student: id=101, name=Dana, grade=88
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 6: ToString מקצועי</span>
+                    </div>
+                    <pre><code><span class="keyword">public override string</span> ToString()
+{
+    <span class="keyword">return</span> <span class="string">"Student: id="</span> + getId()
+         + <span class="string">", name="</span> + getName()
+         + <span class="string">", grade="</span> + getGrade();
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PART 7: FULL CLASS
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 09</div>
+            <div class="chapter-title">חלק 7: קוד מלא למחלקה Student</div>
+        </div>
+
+        <section class="content-section" id="part7">
+            <div class="part-badge" style="margin-bottom: 2rem;">חלק 6 — קוד מלא למחלקה Student (ל־19.6) 💎</div>
+
+            <!-- Before vs After -->
+            <div class="compare-grid" style="margin-bottom: 3rem;">
+                <div class="compare-item" style="border-color: var(--accent-red);">
+                    <i class="ph ph-x-circle text-red" style="font-size: 2.5rem;"></i>
+                    <h3 class="text-red">לפני (Basic Student)</h3>
+                    <div style="text-align: left; direction: ltr; margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent-red);">
+                        <div>public int id;</div>
+                        <div>public string name;</div>
+                        <div>public int grade;</div>
+                        <div style="margin-top: 0.5rem; color: var(--text-muted);">// אין הגנה</div>
+                    </div>
+                </div>
+                <div class="compare-item" style="border-color: var(--accent-green);">
+                    <i class="ph ph-check-circle text-green" style="font-size: 2.5rem;"></i>
+                    <h3 class="text-green">אחרי (Professional Student)</h3>
+                    <div style="text-align: left; direction: ltr; margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent-green);">
+                        <div>private int id;</div>
+                        <div>private string name;</div>
+                        <div>private int grade;</div>
+                        <div>+ getId/setId ✅</div>
+                        <div>+ getName/setName ✅</div>
+                        <div>+ getGrade/setGrade ✅</div>
+                        <div>+ Constructor with setters ✅</div>
+                        <div>+ ToString ✅</div>
+                    </div>
+                </div>
+            </div>
+
+            <p style="font-size: 1.3rem; margin-bottom: 2rem;">
+                <strong>מה הקוד עושה?</strong><br>
+                מחלקת Student מלאה עם: private fields, get/set לפי מה"ט, בדיקות תקינות, בנאי מקצועי, ToString.
+            </p>
+
+            <div class="code-window" style="max-width: 100%;">
+                <div class="window-header">
+                    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                    <span class="filename">קוד 7: Student Professional ✅ — קוד מלא</span>
+                </div>
+                <pre><code><span class="keyword">public class</span> <span class="type">Student</span>
+{
+    <span class="keyword">private</span> <span class="type">int</span> id;
+    <span class="keyword">private</span> <span class="type">string</span> name;
+    <span class="keyword">private</span> <span class="type">int</span> grade;
+
+    <span class="keyword">public</span> <span class="type">Student</span>(<span class="type">int</span> idValue, <span class="type">string</span> nameValue, <span class="type">int</span> gradeValue)
+    {
+        setId(idValue);
+        setName(nameValue);
+        setGrade(gradeValue);
+    }
+
+    <span class="keyword">public</span> <span class="type">int</span> getId()
+    {
+        <span class="keyword">return</span> id;
+    }
+
+    <span class="keyword">public void</span> setId(<span class="type">int</span> value)
+    {
+        <span class="keyword">if</span> (value < <span class="string">0</span>)
+            id = <span class="string">0</span>;
+        <span class="keyword">else</span>
+            id = value;
+    }
+
+    <span class="keyword">public</span> <span class="type">string</span> getName()
+    {
+        <span class="keyword">return</span> name;
+    }
+
+    <span class="keyword">public void</span> setName(<span class="type">string</span> value)
+    {
+        <span class="keyword">if</span> (value == <span class="keyword">null</span> || value == <span class="string">""</span>)
+            name = <span class="string">"Unknown"</span>;
+        <span class="keyword">else</span>
+            name = value;
+    }
+
+    <span class="keyword">public</span> <span class="type">int</span> getGrade()
+    {
+        <span class="keyword">return</span> grade;
+    }
+
+    <span class="keyword">public void</span> setGrade(<span class="type">int</span> value)
+    {
+        <span class="keyword">if</span> (value < <span class="string">0</span>)
+            grade = <span class="string">0</span>;
+        <span class="keyword">else if</span> (value > <span class="string">100</span>)
+            grade = <span class="string">100</span>;
+        <span class="keyword">else</span>
+            grade = value;
+    }
+
+    <span class="keyword">public override string</span> ToString()
+    {
+        <span class="keyword">return</span> <span class="string">"Student: id="</span> + getId()
+             + <span class="string">", name="</span> + getName()
+             + <span class="string">", grade="</span> + getGrade();
+    }
+}</code></pre>
+            </div>
+
+            <!-- Array of Students with getters -->
+            <div class="visualizer-block" style="margin-top: 3rem;">
+                <h3 class="vis-title"><i class="ph ph-squares-four"></i> Array of Students — using IsPassed + getters</h3>
+                <div class="code-window" style="margin-top: 1rem;">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">Array + getters + IsPassed</span>
+                    </div>
+                    <pre><code><span class="type">Student</span>[] students = <span class="keyword">new</span> <span class="type">Student</span>[<span class="string">3</span>];
+students[<span class="string">0</span>] = <span class="keyword">new</span> <span class="type">Student</span>(<span class="string">101</span>, <span class="string">"Dana"</span>, <span class="string">88</span>);
+students[<span class="string">1</span>] = <span class="keyword">new</span> <span class="type">Student</span>(<span class="string">102</span>, <span class="string">"Noa"</span>, <span class="string">55</span>);
+students[<span class="string">2</span>] = <span class="keyword">null</span>;
+
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="string">0</span>; i < students.Length; i++)
+{
+    <span class="keyword">if</span> (students[i] != <span class="keyword">null</span>)
+    {
+        <span class="keyword">bool</span> passed = students[i].getGrade() >= <span class="string">60</span>;
+        <span class="type">Console</span>.WriteLine(students[i].getName() + <span class="string">" passed: "</span> + passed);
+    }
+}</code></pre>
+                </div>
+                <div style="margin-top: 1.5rem; display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center;" dir="ltr">
+                    <div class="flow-node shield" style="min-width: 220px;">Dana — grade=88 → passed: True ✅</div>
+                    <div class="flow-node" style="border-color: var(--accent-red); background: rgba(255,77,109,0.1); min-width: 220px;">Noa — grade=55 → passed: False ❌</div>
+                    <div class="flow-node" style="border-color: var(--text-muted); background: rgba(255,255,255,0.03); min-width: 220px; color: var(--text-muted);">[2] == null → דילוג 🛡️</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             SUMMARY
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 10</div>
+            <div class="chapter-title">סיכום השיעור</div>
+        </div>
+
+        <section class="content-section" id="summary">
+            <div class="glass-card outline-purple">
+                <div class="card-header" style="justify-content: center;">
+                    <i class="ph ph-graduation-cap text-purple" style="font-size: 4rem;"></i>
+                    <h2>סיכום השיעור 🧠💎</h2>
+                </div>
+                <div style="font-size: 1.5rem; line-height: 2; max-width: 800px; margin: 0 auto;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li><i class="ph ph-check text-purple"></i> שדות <code>private</code> מגינים על הנתונים 🔒</li>
+                        <li><i class="ph ph-check text-purple"></i> גישה לשדות רק דרך <code>get/set</code> ✅</li>
+                        <li><i class="ph ph-check text-purple"></i> setים עושים בדיקות תקינות ומונעים ערכים לא הגיוניים 🛡️</li>
+                        <li><i class="ph ph-check text-purple"></i> Constructor משתמש ב־setים כדי להבטיח תקינות מהרגע הראשון וביצוע בנייה בצורה טובה בלי שגיאות 🏗️</li>
+                        <li><i class="ph ph-check text-purple"></i> ToString נותן הדפסה מקצועית וברורה 🧾🖨️</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════
+             PRACTICE ZONE
+        ══════════════════════════════════════════ -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">PREMIUM PRACTICE ZONE</div>
+            <div class="chapter-title">תרגול (20 שאלות) 💪🔥🧠</div>
+        </div>
+
+        <section class="content-section" id="practice">
+            <div class="practice-area">
+                <div class="practice-header">
+                    <p class="practice-sub" style="font-size: 1.2rem; margin-bottom: 2rem;">בלי ReadLine ✅ | 🟩 קל | 🟦 בינוני | 🟧 מתקדם | 🟥 אתגר</p>
+
+                    <!-- Student class reference -->
+                    <div class="code-window" style="margin-bottom: 2rem; max-width: 900px; margin-left: auto; margin-right: auto;">
+                        <div class="window-header">
+                            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                            <span class="filename">מחלקת Student המלאה לתרגול</span>
+                        </div>
+                        <pre style="direction: ltr; text-align: left; font-size: 0.95rem;"><code><span class="keyword">public class</span> <span class="type">Student</span>
+{
+    <span class="keyword">private</span> <span class="type">int</span> id;
+    <span class="keyword">private</span> <span class="type">string</span> name;
+    <span class="keyword">private</span> <span class="type">int</span> grade;
+
+    <span class="keyword">public</span> <span class="type">Student</span>(<span class="type">int</span> idValue, <span class="type">string</span> nameValue, <span class="type">int</span> gradeValue)
+    { setId(idValue); setName(nameValue); setGrade(gradeValue); }
+
+    <span class="keyword">public</span> <span class="type">int</span>    getId()    { <span class="keyword">return</span> id; }
+    <span class="keyword">public</span> <span class="type">string</span> getName()  { <span class="keyword">return</span> name; }
+    <span class="keyword">public</span> <span class="type">int</span>    getGrade() { <span class="keyword">return</span> grade; }
+
+    <span class="keyword">public void</span> setId(<span class="type">int</span> v)    { id    = v < <span class="string">0</span> ? <span class="string">0</span> : v; }
+    <span class="keyword">public void</span> setName(<span class="type">string</span> v) { name  = (v == <span class="keyword">null</span> || v == <span class="string">""</span>) ? <span class="string">"Unknown"</span> : v; }
+    <span class="keyword">public void</span> setGrade(<span class="type">int</span> v)  { grade = v < <span class="string">0</span> ? <span class="string">0</span> : v > <span class="string">100</span> ? <span class="string">100</span> : v; }
+
+    <span class="keyword">public override string</span> ToString()
+    { <span class="keyword">return</span> <span class="string">"Student: id="</span>+getId()+<span class="string">", name="</span>+getName()+<span class="string">", grade="</span>+getGrade(); }
+}</code></pre>
+                    </div>
+
+                    <div class="practice-info">
+                        <span class="level-easy ex-level">🟩 קל</span>
+                        <span class="level-med ex-level">🟦 בינוני</span>
+                        <span class="level-hard ex-level">🟧 מתקדם</span>
+                        <span class="level-expert ex-level">🟥 אתגר</span>
+                    </div>
+                </div>
+
+                <!-- Easy -->
+                <h3 class="practice-group-title easy"><i class="ph ph-leaf"></i> שאלות קלות</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">01</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 1 🟩</strong>
+                            צור Student עם id שלילי. בדוק מה <code>getId</code> מחזיר.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">02</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 2 🟩</strong>
+                            צור Student עם <code>name=""</code> ובדוק מה <code>getName</code> מחזיר.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">03</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 3 🟩</strong>
+                            צור Student עם <code>grade=120</code> ובדוק מה <code>getGrade</code> מחזיר.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">04</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 4 🟩</strong>
+                            צור Student תקין והדפס אותו (<code>Console.WriteLine(student)</code>).
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">05</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 5 🟩</strong>
+                            צור Student, קרא <code>setGrade</code> עם -5, ואז עם 50, ואז עם 200. בדוק כל פעם.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                </div>
+
+                <!-- Medium -->
+                <h3 class="practice-group-title med"><i class="ph ph-rocket"></i> שאלות בינוניות</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">06</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 6 🟦</strong>
+                            כתוב קוד שמעלה לתלמיד 10 נקודות ע"י <code>getGrade + setGrade</code>, והדפס.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">07</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 7 🟦</strong>
+                            כתוב קוד שמחליף שם לתלמיד ל־null ואז בדוק שהשם לא נשבר.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">08</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 8 🟦</strong>
+                            צור שני Students שונים עם אותם נתונים. הדפס את שניהם.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">09</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 9 🟦</strong>
+                            צור Student ואז שנה id ל־-1 בעזרת <code>setId</code>. בדוק שהתוצאה תקינה.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">10</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 10 🟦</strong>
+                            הוסף למחלקה מתודה <code>IsPassed()</code> שמחזירה <code>true</code> אם <code>grade&gt;=60</code> (תשתמש ב־<code>getGrade</code>).
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                </div>
+
+                <!-- Hard -->
+                <h3 class="practice-group-title hard"><i class="ph ph-lightning"></i> שאלות מתקדמות</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">11</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 11 🟧</strong>
+                            הוסף למחלקה מתודה <code>AddBonus(int points)</code> שמעדכנת grade דרך <code>setGrade</code> (לא נוגעים ישירות בשדה).
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">12</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 12 🟧</strong>
+                            בדוק <code>AddBonus</code> על תלמיד עם 95 ובונוס 10 (מה צריך לקרות?).
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">13</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 13 🟧</strong>
+                            כתוב מתודה <code>Reset()</code> שמחזירה את התלמיד לערכי בסיס: <code>id=0, name="Unknown", grade=0</code> (באמצעות setים).
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">14</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 14 🟧</strong>
+                            צור Student לא תקין (ערכים לא תקינים) והדפס אותו. הסבר למה הוא בכל זאת תקין בפלט.
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">15</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 15 🟧</strong>
+                            כתוב מתודה <code>SameId(Student other)</code> שמחזירה <code>true</code> אם יש להם אותו id (באמצעות <code>getId</code>).
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                </div>
+
+                <!-- Expert -->
+                <h3 class="practice-group-title expert"><i class="ph ph-fire"></i> אתגר</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">16</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 16 🟥</strong>
+                            צור מערך Students באורך 5. מלא 3 תלמידים, השאר null. כתוב קוד שמדפיס רק תלמידים שעברו (<code>IsPassed</code>).
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">17</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 17 🟥</strong>
+                            צור מערך Students והחזר את התלמיד עם הציון הגבוה ביותר (מתעלם מ-null).
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">18</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 18 🟥</strong>
+                            חשב ממוצע ציונים במערך Students (מתעלם מ-null) — השתמש ב־<code>getGrade</code>.
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">19</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 19 🟥</strong>
+                            צור תלמיד, קרא <code>setName</code> עם <code>" "</code> (רווחים). עדכן את <code>setName</code> כך שיתקן גם מצב כזה ל־"Unknown".
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">20</div>
+                        <div class="ex-content">
+                            <strong>תרגיל 20 🟥</strong>
+                            הסבר במילים שלך: למה <code>private + get/set</code> מונעים באגים לאורך זמן? תן דוגמה אחת.
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>בס"ד | כל הזכויות שמורות © יובל זכאי. אין להעתיק, לשכפל או להפיץ ללא אישור מראש.</p>
+        <div class="footer-icons">
+            <i class="ph ph-lock"></i>
+            <i class="ph ph-shield-check"></i>
+            <i class="ph ph-code"></i>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
